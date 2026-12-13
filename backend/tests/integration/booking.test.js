@@ -1,0 +1,182 @@
+
+const request = require("supertest");
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
+const app = require("../../src/app");
+const User = require("../../src/models/User");
+const Event = require("../../src/models/Event");
+const Booking = require("../../src/models/Booking");
+
+describe("POST /api/events/:id/book", () => {
+    let userToken;
+    let user;
+    let existingEvent;
+
+    const validEvent = {
+        eventCode: "BOOK001",
+        name: "Music Concert",
+        venue: "Pune Stadium",
+        category: "concert",
+        date: new Date(Date.now() + 86400000 * 10),
+        ticketPrice: 500,
+        seatsAvailable: 100
+    };
+
+    beforeEach(async () => {
+        const hashedPassword = await bcrypt.hash("Password123!", 10);
+
+        user = await User.create({
+            name: "Test User",
+            email: "booking@example.com",
+            password: hashedPassword,
+            role: "user"
+        });
+
+        userToken = jwt.sign(
+            {
+                userId: user._id,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        existingEvent = await Event.create(validEvent);
+    });
+
+    it("should allow an authenticated user to book tickets", async () => {
+        const response = await request(app)
+            .post(`/api/events/${existingEvent._id}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 2 });
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body.success).toBe(true);
+        expect(response.body.data.tickets).toBe(2);
+        expect(response.body.data.totalPrice).toBe(1000);
+        expect(response.body.data.status).toBe("confirmed");
+
+        const updatedEvent = await Event.findById(existingEvent._id);
+        expect(updatedEvent.seatsAvailable).toBe(98);
+
+        const savedBooking = await Booking.findOne({
+            user: user._id,
+            event: existingEvent._id
+        });
+
+        expect(savedBooking).not.toBeNull();
+        expect(savedBooking.totalPrice).toBe(1000);
+    });
+
+    it("should reject booking without authentication", async () => {
+        const response = await request(app)
+            .post(`/api/events/${existingEvent._id}/book`)
+            .send({ tickets: 2 });
+
+        expect(response.statusCode).toBe(401);
+    });
+
+    it("should reject zero tickets", async () => {
+        const response = await request(app)
+            .post(`/api/events/${existingEvent._id}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 0 });
+
+        expect(response.statusCode).toBe(400);
+
+        const updatedEvent = await Event.findById(existingEvent._id);
+        expect(updatedEvent.seatsAvailable).toBe(100);
+    });
+
+    it("should reject fractional ticket quantities", async () => {
+        const response = await request(app)
+            .post(`/api/events/${existingEvent._id}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 2.5 });
+
+        expect(response.statusCode).toBe(400);
+
+        const updatedEvent = await Event.findById(existingEvent._id);
+        expect(updatedEvent.seatsAvailable).toBe(100);
+    });
+
+    it("should reject booking when requested tickets exceed available seats", async () => {
+        const response = await request(app)
+            .post(`/api/events/${existingEvent._id}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 101 });
+
+        expect(response.statusCode).toBe(400);
+
+        const updatedEvent = await Event.findById(existingEvent._id);
+        expect(updatedEvent.seatsAvailable).toBe(100);
+
+        expect(await Booking.countDocuments()).toBe(0);
+    });
+
+    it("should reject booking for a past event", async () => {
+        const pastEvent = await Event.create({
+            ...validEvent,
+            eventCode: "PASTBOOK001",
+            date: new Date(Date.now() - 86400000)
+        });
+
+        const response = await request(app)
+            .post(`/api/events/${pastEvent._id}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 2 });
+
+        expect(response.statusCode).toBe(400);
+
+        const unchangedEvent = await Event.findById(pastEvent._id);
+        expect(unchangedEvent.seatsAvailable).toBe(100);
+
+        expect(await Booking.countDocuments()).toBe(0);
+    });
+
+    it("should return 404 when event does not exist", async () => {
+        const nonExistingId = new mongoose.Types.ObjectId();
+
+        const response = await request(app)
+            .post(`/api/events/${nonExistingId}/book`)
+            .set("Authorization", `Bearer ${userToken}`)
+            .send({ tickets: 2 });
+
+        expect(response.statusCode).toBe(404);
+    });
+
+    it("should prevent overbooking when simultaneous requests compete for seats", async () => {
+        existingEvent.seatsAvailable = 3;
+        await existingEvent.save();
+
+        const bookingRequests = await Promise.all([
+            request(app)
+                .post(`/api/events/${existingEvent._id}/book`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({ tickets: 2 }),
+
+            request(app)
+                .post(`/api/events/${existingEvent._id}/book`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({ tickets: 2 })
+        ]);
+
+        const successfulBookings = bookingRequests.filter(
+            response => response.statusCode === 201
+        );
+
+        const failedBookings = bookingRequests.filter(
+            response => response.statusCode === 400
+        );
+
+        expect(successfulBookings).toHaveLength(1);
+        expect(failedBookings).toHaveLength(1);
+
+        const updatedEvent = await Event.findById(existingEvent._id);
+        expect(updatedEvent.seatsAvailable).toBe(1);
+
+        expect(await Booking.countDocuments()).toBe(1);
+    });
+});
