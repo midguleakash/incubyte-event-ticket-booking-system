@@ -5,6 +5,8 @@ const helmet = require("helmet");
 
 const authRoutes = require("./routes/authRoutes");
 const eventRoutes = require("./routes/eventRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
+
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/events", bookingRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
