@@ -1,4 +1,7 @@
-const { bookTickets } = require("../services/bookingService");
+const { 
+    bookTickets,
+    getMyBookings
+ } = require("../services/bookingService");
 
 const bookTicketsController = async (req, res) => {
     try {
@@ -21,6 +24,27 @@ const bookTicketsController = async (req, res) => {
     }
 };
 
+
+
+const getMyBookingsController = async (req, res) => {
+    try {
+        const bookings = await getMyBookings(req.user.userId);
+
+        return res.status(200).json({
+            success: true,
+            count: bookings.length,
+            data: bookings
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch bookings"
+        });
+    }
+};
+
+
 module.exports = {
-    bookTicketsController
+    bookTicketsController,
+    getMyBookingsController
 };

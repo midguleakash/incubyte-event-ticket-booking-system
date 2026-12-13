@@ -74,6 +74,16 @@ const bookTickets = async (eventId, userId, tickets) => {
     }
 };
 
+
+
+const getMyBookings = async (userId) => {
+    return await Booking.find({ user: userId })
+        .populate("event", "eventCode name venue category date ticketPrice")
+        .sort({ bookedAt: -1 });
+};
+
+
 module.exports = {
-    bookTickets
+    bookTickets,
+    getMyBookings
 };

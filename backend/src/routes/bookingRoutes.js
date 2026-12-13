@@ -3,15 +3,15 @@ const express = require("express");
 const authMiddleware = require("../middleware/authMiddleware");
 
 const {
-    bookTicketsController
+    getMyBookingsController
 } = require("../controllers/bookingController");
 
 const router = express.Router();
 
-router.post(
-    "/:id/book",
+router.get(
+    "/me",
     authMiddleware,
-    bookTicketsController
+    getMyBookingsController
 );
 
 module.exports = router;

@@ -18,7 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
-app.use("/api/events", bookingRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
