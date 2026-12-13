@@ -1,6 +1,8 @@
 
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
+const jwt = require("jsonwebtoken");
+
 
 const registerUser = async ({ name, email, password }) => {
     const normalizedEmail = email.trim().toLowerCase();
@@ -39,4 +41,56 @@ const registerUser = async ({ name, email, password }) => {
     }
 };
 
-module.exports = { registerUser };
+
+const loginUser = async ({ email, password }) => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+        email: normalizedEmail
+    }).select("+password");
+
+    if (!user) {
+        const error = new Error("Invalid email or password");
+        error.statusCode = 401;
+        throw error;
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+        password,
+        user.password
+    );
+
+    if (!isPasswordValid) {
+        const error = new Error("Invalid email or password");
+        error.statusCode = 401;
+        throw error;
+    }
+
+    const token = jwt.sign(
+        {
+            userId: user._id,
+            role: user.role
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: process.env.JWT_EXPIRES_IN || "1d"
+        }
+    );
+
+    return {
+        token,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+    };
+};
+
+
+module.exports = { registerUser , loginUser };
+
+
+
+
