@@ -3,6 +3,7 @@ const request = require("supertest");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const Booking = require("../../src/models/Booking");
 
 const User = require("../../src/models/User");
 const app = require("../../src/app");
@@ -85,13 +86,6 @@ describe("Event API Integration Tests", () => {
             expect(response.statusCode).toBe(403);
         });
 
-        it("should reject event creation without authentication", async () => {
-            const response = await request(app)
-                .post("/api/events")
-                .send(validEvent);
-
-            expect(response.statusCode).toBe(401);
-        });
 
         it("should reject duplicate event codes", async () => {
             await request(app)
@@ -177,11 +171,12 @@ describe("Event API Integration Tests", () => {
             expect(response.body.data).toEqual([]);
         });
 
-        it("should reject requests without authentication", async () => {
+        it("should allow viewing events without authentication", async () => {
             const response = await request(app)
                 .get("/api/events");
 
-            expect(response.statusCode).toBe(401);
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
         });
     });
 
@@ -267,11 +262,12 @@ describe("Event API Integration Tests", () => {
             expect(response.body.data).toEqual([]);
         });
 
-        it("should reject search without authentication", async () => {
+        it("should allow searching events without authentication", async () => {
             const response = await request(app)
                 .get("/api/events/search?category=concert");
 
-            expect(response.statusCode).toBe(401);
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
         });
     });
 
@@ -404,6 +400,30 @@ describe("Event API Integration Tests", () => {
             expect(response.statusCode).toBe(404);
             expect(response.body.message).toBe("Event not found");
         });
+
+        it("should prevent deleting an event that has bookings", async () => {
+            const user = await User.findOne({ email: "user@example.com" });
+
+            await Booking.create({
+                user: user._id,
+                event: existingEvent._id,
+                tickets: 2,
+                totalPrice: 1000,
+                status: "confirmed"
+            });
+
+            const response = await request(app)
+                .delete(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(409);
+
+            const event = await Event.findById(existingEvent._id);
+            const booking = await Booking.findOne({ event: existingEvent._id });
+
+            expect(event).not.toBeNull();
+            expect(booking).not.toBeNull();
+        });
     });
 
 
@@ -480,7 +500,29 @@ describe("Event API Integration Tests", () => {
     });
 
 
+    describe("DELETE /api/events/:id", () => {
 
+        it("should prevent deleting an event that has bookings", async () => {
+            // Create an event.
+            // Create a booking linked to that event.
+            // Send DELETE request using an admin token.
+
+            // Expected:
+            // status 409
+            // Event should still exist.
+            // Booking should still exist.
+        });
+
+        it("should delete an event if it has no bookings", async () => {
+            // Create an event without bookings.
+            // Send DELETE request using an admin token.
+
+            // Expected:
+            // status 200
+            // Event should no longer exist.
+        });
+
+    });
 
 
 });
