@@ -358,4 +358,55 @@ describe("Event API Integration Tests", () => {
 
 
 
+
+    describe("DELETE /api/events/:id", () => {
+        let existingEvent;
+
+        beforeEach(async () => {
+            existingEvent = await Event.create(validEvent);
+        });
+
+        it("should allow admin to delete an event", async () => {
+            const response = await request(app)
+                .delete(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.message).toBe("Event deleted successfully");
+
+            const deletedEvent = await Event.findById(existingEvent._id);
+            expect(deletedEvent).toBeNull();
+        });
+
+        it("should reject event deletion by a normal user", async () => {
+            const response = await request(app)
+                .delete(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(403);
+        });
+
+        it("should reject event deletion without authentication", async () => {
+            const response = await request(app)
+                .delete(`/api/events/${existingEvent._id}`);
+
+            expect(response.statusCode).toBe(401);
+        });
+
+        it("should return 404 when event does not exist", async () => {
+            const nonExistingId = new mongoose.Types.ObjectId();
+
+            const response = await request(app)
+                .delete(`/api/events/${nonExistingId}`)
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(404);
+            expect(response.body.message).toBe("Event not found");
+        });
+    });
+
+
+
+
 });
