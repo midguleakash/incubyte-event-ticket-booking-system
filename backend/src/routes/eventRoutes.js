@@ -10,7 +10,8 @@ const {
     getUpcomingEventsController,
     searchEventsController,
     updateEventController,
-    deleteEventController
+    deleteEventController,
+    addSeatsController
 } = require("../controllers/eventController");
 
 const router = express.Router();
@@ -45,6 +46,13 @@ router.delete(
     authMiddleware,
     adminMiddleware,
     deleteEventController
+);
+
+router.post(
+    "/:id/add-seats",
+    authMiddleware,
+    adminMiddleware,
+    addSeatsController
 );
 
 module.exports = router;

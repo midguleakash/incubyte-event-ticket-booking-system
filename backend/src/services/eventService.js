@@ -139,10 +139,36 @@ const deleteEvent = async (eventId) => {
 
 
 
+const addSeats = async (eventId, seats) => {
+    if (!Number.isInteger(seats) || seats < 1) {
+        const error = new Error("Seats must be a positive integer");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const updatedEvent = await Event.findByIdAndUpdate(
+        eventId,
+        { $inc: { seatsAvailable: seats } },
+        { new: true, runValidators: true }
+    );
+
+    if (!updatedEvent) {
+        const error = new Error("Event not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    return updatedEvent;
+};
+
+
+
+
 module.exports = {
     createEvent,
     getUpcomingEvents,
     searchEvents,
     updateEvent,
-    deleteEvent
+    deleteEvent,
+    addSeats
 };

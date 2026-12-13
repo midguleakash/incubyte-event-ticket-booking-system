@@ -4,7 +4,8 @@ const {
     getUpcomingEvents,
     searchEvents,
     updateEvent,
-    deleteEvent
+    deleteEvent,
+    addSeats
 } = require("../services/eventService");
 
 
@@ -102,12 +103,35 @@ const deleteEventController = async (req, res) => {
 
 
 
+const addSeatsController = async (req, res) => {
+    try {
+        const event = await addSeats(
+            req.params.id,
+            req.body.seats
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Seats added successfully",
+            data: event
+        });
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
 
 
-module.exports = { 
-    createEventController, 
-    getUpcomingEventsController, 
-    searchEventsController ,
+
+
+
+module.exports = {
+    createEventController,
+    getUpcomingEventsController,
+    searchEventsController,
     updateEventController,
-    deleteEventController
+    deleteEventController,
+    addSeatsController
 };
