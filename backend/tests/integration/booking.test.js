@@ -179,4 +179,62 @@ describe("POST /api/events/:id/book", () => {
 
         expect(await Booking.countDocuments()).toBe(1);
     });
+
+
+
+    describe("GET /api/bookings/me", () => {
+        it("should return only bookings belonging to the logged-in user", async () => {
+            const anotherUser = await User.create({
+                name: "Another User",
+                email: "another@example.com",
+                password: await bcrypt.hash("Password123!", 10),
+                role: "user"
+            });
+
+            await Booking.create([
+                {
+                    user: user._id,
+                    event: existingEvent._id,
+                    tickets: 2,
+                    totalPrice: 1000,
+                    status: "confirmed"
+                },
+                {
+                    user: anotherUser._id,
+                    event: existingEvent._id,
+                    tickets: 3,
+                    totalPrice: 1500,
+                    status: "confirmed"
+                }
+            ]);
+
+            const response = await request(app)
+                .get("/api/bookings/me")
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].tickets).toBe(2);
+        });
+
+        it("should return an empty array when the user has no bookings", async () => {
+            const response = await request(app)
+                .get("/api/bookings/me")
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toEqual([]);
+        });
+
+        it("should reject requests without authentication", async () => {
+            const response = await request(app)
+                .get("/api/bookings/me");
+
+            expect(response.statusCode).toBe(401);
+        });
+    });
+
+
+    
 });
