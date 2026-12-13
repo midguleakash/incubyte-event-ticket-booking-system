@@ -236,5 +236,128 @@ describe("POST /api/events/:id/book", () => {
     });
 
 
-    
+
+
+    describe("POST /api/bookings/:id/cancel", () => {
+
+        let anotherUser;
+        let anotherUserToken;
+        let cancellationBooking;
+
+        beforeEach(async () => {
+            anotherUser = await User.create({
+                name: "Another User",
+                email: "another-cancel@example.com",
+                password: await bcrypt.hash("Password123!", 10),
+                role: "user"
+            });
+
+            anotherUserToken = jwt.sign(
+                {
+                    userId: anotherUser._id,
+                    role: anotherUser.role
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: "1d" }
+            );
+
+            // Simulate a booking of 2 tickets.
+            await Event.findByIdAndUpdate(existingEvent._id, {
+                $inc: { seatsAvailable: -2 }
+            });
+
+            cancellationBooking = await Booking.create({
+                user: user._id,
+                event: existingEvent._id,
+                tickets: 2,
+                totalPrice: 1000,
+                status: "confirmed"
+            });
+        });
+
+        it("should cancel the user's own booking successfully", async () => {
+            const response = await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data.status).toBe("cancelled");
+
+            const updatedBooking = await Booking.findById(cancellationBooking._id);
+            expect(updatedBooking.status).toBe("cancelled");
+
+            const updatedEvent = await Event.findById(existingEvent._id);
+            expect(updatedEvent.seatsAvailable).toBe(100);
+        });
+
+        it("should reject cancellation without authentication", async () => {
+            const response = await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`);
+
+            expect(response.statusCode).toBe(401);
+        });
+
+        it("should reject cancellation by another user", async () => {
+            const response = await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+
+            expect(response.statusCode).toBe(403);
+        });
+
+        it("should reject cancellation after the event has started", async () => {
+            await Event.findByIdAndUpdate(existingEvent._id, {
+                date: new Date(Date.now() - 86400000)
+            });
+
+            const response = await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(400);
+
+            const unchangedBooking = await Booking.findById(cancellationBooking._id);
+            expect(unchangedBooking.status).toBe("confirmed");
+
+            const unchangedEvent = await Event.findById(existingEvent._id);
+            expect(unchangedEvent.seatsAvailable).toBe(98);
+        });
+
+        it("should reject cancelling the same booking twice", async () => {
+            await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            const response = await request(app)
+                .post(`/api/bookings/${cancellationBooking._id}/cancel`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(400);
+
+            const updatedEvent = await Event.findById(existingEvent._id);
+            expect(updatedEvent.seatsAvailable).toBe(100);
+        });
+
+        it("should return 400 for an invalid booking ID", async () => {
+            const response = await request(app)
+                .post("/api/bookings/invalid-id/cancel")
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it("should return 404 when the booking does not exist", async () => {
+            const nonExistingId = new mongoose.Types.ObjectId();
+
+            const response = await request(app)
+                .post(`/api/bookings/${nonExistingId}/cancel`)
+                .set("Authorization", `Bearer ${userToken}`);
+
+            expect(response.statusCode).toBe(404);
+        });
+
+    });
+
+
 });
