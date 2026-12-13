@@ -1,6 +1,7 @@
-
+require("dotenv").config();
 const mongoose = require("mongoose");
 const os = require("os");
+
 
 const TEST_DB_URI =
     "mongodb://127.0.0.1:27017/event_ticket_booking_test";
