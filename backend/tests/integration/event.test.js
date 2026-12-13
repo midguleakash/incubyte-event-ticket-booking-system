@@ -185,4 +185,95 @@ describe("Event API Integration Tests", () => {
         });
     });
 
+
+    describe("GET /api/events/search", () => {
+        beforeEach(async () => {
+            await Event.create([
+                {
+                    ...validEvent,
+                    eventCode: "SEARCH001",
+                    name: "Rock Music Concert",
+                    venue: "Pune Stadium",
+                    category: "concert",
+                    date: new Date(Date.now() + 86400000 * 10),
+                    ticketPrice: 1000
+                },
+                {
+                    ...validEvent,
+                    eventCode: "SEARCH002",
+                    name: "Tech Conference",
+                    venue: "Mumbai Convention Center",
+                    category: "conference",
+                    date: new Date(Date.now() + 86400000 * 20),
+                    ticketPrice: 2000
+                },
+                {
+                    ...validEvent,
+                    eventCode: "SEARCH003",
+                    name: "Football Match",
+                    venue: "Pune Sports Ground",
+                    category: "sports",
+                    date: new Date(Date.now() + 86400000 * 30),
+                    ticketPrice: 500
+                }
+            ]);
+        });
+
+        it("should search events by name", async () => {
+            const response = await request(app)
+                .get("/api/events/search?name=Rock")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].name).toBe("Rock Music Concert");
+        });
+
+        it("should search events by venue", async () => {
+            const response = await request(app)
+                .get("/api/events/search?venue=Mumbai")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].venue).toBe("Mumbai Convention Center");
+        });
+
+        it("should filter events by category", async () => {
+            const response = await request(app)
+                .get("/api/events/search?category=concert")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].category).toBe("concert");
+        });
+
+        it("should filter events by minimum and maximum price", async () => {
+            const response = await request(app)
+                .get("/api/events/search?minPrice=500&maxPrice=1500")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(2);
+        });
+
+        it("should return an empty array when no events match", async () => {
+            const response = await request(app)
+                .get("/api/events/search?name=NonExistingEvent")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toEqual([]);
+        });
+
+        it("should reject search without authentication", async () => {
+            const response = await request(app)
+                .get("/api/events/search?category=concert");
+
+            expect(response.statusCode).toBe(401);
+        });
+    });
+
+
 });
