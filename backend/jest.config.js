@@ -1,3 +1,4 @@
+
 module.exports = {
     testEnvironment: "node",
 
@@ -5,6 +6,10 @@ module.exports = {
 
     testMatch: [
         "**/*.test.js"
+    ],
+
+    setupFilesAfterEnv: [
+        "<rootDir>/tests/setup.js"
     ],
 
     collectCoverageFrom: [
