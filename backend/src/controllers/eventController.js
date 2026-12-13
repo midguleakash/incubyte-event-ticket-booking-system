@@ -1,7 +1,8 @@
 
 const {
     createEvent,
-    getUpcomingEvents
+    getUpcomingEvents,
+    searchEvents
 } = require("../services/eventService");
 
 
@@ -42,4 +43,24 @@ const getUpcomingEventsController = async (req, res) => {
 };
 
 
-module.exports = { createEventController ,getUpcomingEventsController};
+
+const searchEventsController = async (req, res) => {
+    try {
+        const events = await searchEvents(req.query);
+
+        return res.status(200).json({
+            success: true,
+            count: events.length,
+            data: events
+        });
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid search filters"
+        });
+    }
+};
+
+
+
+module.exports = { createEventController, getUpcomingEventsController, searchEventsController };

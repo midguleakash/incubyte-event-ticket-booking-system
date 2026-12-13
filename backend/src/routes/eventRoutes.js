@@ -7,7 +7,8 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 
 const {
     createEventController,
-    getUpcomingEventsController
+    getUpcomingEventsController,
+    searchEventsController
 } = require("../controllers/eventController");
 
 const router = express.Router();
@@ -20,7 +21,12 @@ router.post(
 );
 
 
-
 router.get("/", authMiddleware, getUpcomingEventsController);
+
+router.get(
+    "/search",
+    authMiddleware,
+    searchEventsController
+);
 
 module.exports = router;

@@ -31,7 +31,60 @@ const getUpcomingEvents = async () => {
     }).sort({ date: 1 });
 };
 
+
+const searchEvents = async (filters) => {
+    const query = {
+        date: { $gt: new Date() }
+    };
+
+    if (filters.name) {
+        query.name = {
+            $regex: filters.name,
+            $options: "i"
+        };
+    }
+
+    if (filters.venue) {
+        query.venue = {
+            $regex: filters.venue,
+            $options: "i"
+        };
+    }
+
+    if (filters.category) {
+        query.category = filters.category.toLowerCase();
+    }
+
+    if (filters.startDate || filters.endDate) {
+        query.date = {
+            $gt: new Date(),
+            ...(filters.startDate && {
+                $gte: new Date(filters.startDate)
+            }),
+            ...(filters.endDate && {
+                $lte: new Date(filters.endDate)
+            })
+        };
+    }
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+        query.ticketPrice = {};
+
+        if (filters.minPrice !== undefined) {
+            query.ticketPrice.$gte = Number(filters.minPrice);
+        }
+
+        if (filters.maxPrice !== undefined) {
+            query.ticketPrice.$lte = Number(filters.maxPrice);
+        }
+    }
+
+    return await Event.find(query).sort({ date: 1 });
+};
+
+
 module.exports = {
     createEvent,
-    getUpcomingEvents
+    getUpcomingEvents,
+    searchEvents
 };
