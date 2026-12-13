@@ -276,4 +276,86 @@ describe("Event API Integration Tests", () => {
     });
 
 
+
+    describe("PUT /api/events/:id", () => {
+        let existingEvent;
+
+        beforeEach(async () => {
+            existingEvent = await Event.create(validEvent);
+        });
+
+        it("should allow admin to update an event", async () => {
+            const response = await request(app)
+                .put(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({
+                    name: "Updated Music Concert",
+                    ticketPrice: 800
+                });
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data.name).toBe("Updated Music Concert");
+            expect(response.body.data.ticketPrice).toBe(800);
+
+            const updatedEvent = await Event.findById(existingEvent._id);
+            expect(updatedEvent.name).toBe("Updated Music Concert");
+            expect(updatedEvent.ticketPrice).toBe(800);
+        });
+
+        it("should reject event update by a normal user", async () => {
+            const response = await request(app)
+                .put(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({ name: "Updated Concert" });
+
+            expect(response.statusCode).toBe(403);
+        });
+
+        it("should reject event update without authentication", async () => {
+            const response = await request(app)
+                .put(`/api/events/${existingEvent._id}`)
+                .send({ name: "Updated Concert" });
+
+            expect(response.statusCode).toBe(401);
+        });
+
+        it("should reject updating an event with an existing eventCode", async () => {
+            await Event.create({
+                ...validEvent,
+                eventCode: "EVT002",
+                name: "Another Event"
+            });
+
+            const response = await request(app)
+                .put(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ eventCode: "EVT002" });
+
+            expect(response.statusCode).toBe(409);
+        });
+
+        it("should reject invalid event data", async () => {
+            const response = await request(app)
+                .put(`/api/events/${existingEvent._id}`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ ticketPrice: -100 });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it("should return 404 when event does not exist", async () => {
+            const nonExistingId = new mongoose.Types.ObjectId();
+
+            const response = await request(app)
+                .put(`/api/events/${nonExistingId}`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ name: "Updated Concert" });
+
+            expect(response.statusCode).toBe(404);
+        });
+    });
+
+
+
 });
