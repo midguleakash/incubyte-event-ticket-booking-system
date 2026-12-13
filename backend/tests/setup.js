@@ -1,15 +1,21 @@
 
 const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const os = require("os");
 
-let mongoServer;
+const TEST_DB_URI =
+    "mongodb://127.0.0.1:27017/event_ticket_booking_test";
 
 beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
+    console.log("Starting MongoDB test connection...");
 
-    const mongoUri = mongoServer.getUri();
+    await mongoose.connect(TEST_DB_URI, {
+        serverSelectionTimeoutMS: 5000,
+        runtimeAdapters: {
+            os: os
+        }
+    });
 
-    await mongoose.connect(mongoUri);
+    console.log("MongoDB test database connected!");
 });
 
 afterEach(async () => {
@@ -22,8 +28,4 @@ afterEach(async () => {
 
 afterAll(async () => {
     await mongoose.disconnect();
-
-    if (mongoServer) {
-        await mongoServer.stop();
-    }
 });

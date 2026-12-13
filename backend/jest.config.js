@@ -4,13 +4,11 @@ module.exports = {
 
     roots: ["<rootDir>/tests"],
 
-    testMatch: [
-        "**/*.test.js"
-    ],
+    testMatch: ["**/*.test.js"],
 
-    setupFilesAfterEnv: [
-        "<rootDir>/tests/setup.js"
-    ],
+    setupFilesAfterEnv: ["<rootDir>/tests/setup.js"],
+
+    testTimeout: 30000,
 
     collectCoverageFrom: [
         "src/**/*.js",
