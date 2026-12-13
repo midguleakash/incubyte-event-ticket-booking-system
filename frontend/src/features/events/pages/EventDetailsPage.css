@@ -1,0 +1,245 @@
+
+.event-details-page {
+    min-height: 100vh;
+    padding: 35px 8%;
+    background: #f8f9fc;
+    color: #172033;
+}
+
+.details-breadcrumb {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.details-breadcrumb a {
+    color: #635bff;
+    text-decoration: none;
+}
+
+.details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
+    gap: 35px;
+    align-items: start;
+}
+
+.event-main-details {
+    padding: 28px;
+    background: white;
+    border-radius: 14px;
+}
+
+.details-banner {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.details-banner span {
+    font-size: 100px;
+}
+
+.details-banner.concert {
+    background: #fce7f3;
+}
+
+.details-banner.conference {
+    background: #dbeafe;
+}
+
+.details-banner.sports {
+    background: #dcfce7;
+}
+
+.details-banner.theatre {
+    background: #fef3c7;
+}
+
+.details-category {
+    color: #635bff;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.event-main-details h1 {
+    font-size: 34px;
+    margin: 12px 0 25px;
+}
+
+.details-information {
+    display: grid;
+    gap: 12px;
+    color: #475569;
+}
+
+.details-information p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.availability-section {
+    margin-top: 35px;
+    padding: 20px;
+    background: #f8f9fc;
+    border-radius: 10px;
+}
+
+.availability-section h3 {
+    margin-top: 0;
+}
+
+.availability-section p {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.ticket-booking-card {
+    position: sticky;
+    top: 25px;
+    padding: 28px;
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.booking-label {
+    color: #635bff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.ticket-booking-card h2 {
+    margin: 18px 0 4px;
+    font-size: 32px;
+}
+
+.ticket-booking-card > p {
+    color: #64748b;
+    margin-top: 0;
+}
+
+.ticket-quantity {
+    margin-top: 28px;
+}
+
+.ticket-quantity label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.ticket-quantity input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce1eb;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.ticket-quantity small {
+    display: block;
+    margin-top: 8px;
+    color: #64748b;
+}
+
+.price-summary {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f5;
+}
+
+.price-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+    color: #64748b;
+}
+
+.price-summary .total-price {
+    padding-top: 16px;
+    border-top: 1px solid #edf0f5;
+    color: #172033;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.book-ticket-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #635bff;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.book-ticket-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.booking-note {
+    display: block;
+    margin-top: 14px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.details-message {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 25px;
+    text-align: center;
+}
+
+.details-message a {
+    color: #635bff;
+    text-decoration: none;
+}
+
+@media (max-width: 850px) {
+    .details-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-booking-card {
+        position: static;
+    }
+}
+
+@media (max-width: 550px) {
+    .event-details-page {
+        padding: 25px 5%;
+    }
+
+    .event-main-details,
+    .ticket-booking-card {
+        padding: 20px;
+    }
+
+    .details-banner {
+        height: 200px;
+    }
+
+    .event-main-details h1 {
+        font-size: 27px;
+    }
+}

@@ -1,0 +1,45 @@
+
+.app-footer {
+  padding: 45px 8%;
+  background: #15152b;
+  color: white;
+  text-align: center;
+  margin-top: auto;
+}
+
+.footer-brand {
+  color: white;
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.footer-brand span {
+  color: #a78bfa;
+}
+
+.app-footer p {
+  color: #cbd5e1;
+  margin: 12px 0 22px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+
+.footer-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: white;
+}
+
+.app-footer small {
+  color: #94a3b8;
+}

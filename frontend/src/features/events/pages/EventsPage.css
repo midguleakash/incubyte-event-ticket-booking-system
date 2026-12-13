@@ -1,0 +1,250 @@
+
+.events-page {
+    min-height: 100vh;
+    background: #f8f9fc;
+    color: #172033;
+}
+
+.events-hero {
+    padding: 65px 8%;
+    text-align: center;
+    background: linear-gradient(120deg, #eeedff, #f1f7ff);
+}
+
+.events-hero > span {
+    color: #635bff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.events-hero h1 {
+    margin: 15px 0;
+    font-size: clamp(32px, 5vw, 48px);
+}
+
+.events-hero p {
+    max-width: 600px;
+    margin: auto;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.events-container {
+    padding: 45px 8%;
+}
+
+.event-search-form {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr auto auto;
+    gap: 10px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.event-search-form input,
+.event-search-form select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #dce1eb;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+}
+
+.event-search-form input:focus,
+.event-search-form select:focus {
+    border-color: #635bff;
+}
+
+.event-search-form button {
+    padding: 12px 16px;
+    border: none;
+    border-radius: 7px;
+    background: #635bff;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.event-search-form .reset-button {
+    background: #e9eaf0;
+    color: #334155;
+}
+
+.events-heading {
+    margin: 40px 0 25px;
+}
+
+.events-heading h2 {
+    margin-bottom: 5px;
+    font-size: 28px;
+}
+
+.events-heading p {
+    margin: 0;
+    color: #64748b;
+}
+
+.events-list-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.event-list-card {
+    overflow: hidden;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    background: white;
+    transition: 0.2s;
+}
+
+.event-list-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+.event-card-banner {
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.event-card-banner span {
+    font-size: 65px;
+}
+
+.event-card-banner.concert {
+    background: #fce7f3;
+}
+
+.event-card-banner.conference {
+    background: #dbeafe;
+}
+
+.event-card-banner.sports {
+    background: #dcfce7;
+}
+
+.event-card-banner.theatre {
+    background: #fef3c7;
+}
+
+.event-list-content {
+    padding: 22px;
+}
+
+.event-category {
+    color: #635bff;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.event-list-content h3 {
+    margin: 10px 0 16px;
+    font-size: 20px;
+}
+
+.event-list-content > p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.event-list-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.event-list-details strong,
+.event-list-details small {
+    display: block;
+}
+
+.event-list-details strong {
+    font-size: 20px;
+}
+
+.event-list-details small {
+    margin-top: 4px;
+    color: #64748b;
+}
+
+.event-seats {
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.event-details-button {
+    display: block;
+    padding: 12px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 7px;
+    background: #635bff;
+    color: white;
+    font-weight: 700;
+}
+
+.event-details-button.disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.events-message {
+    padding: 55px 20px;
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+    color: #64748b;
+}
+
+.events-message button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #635bff;
+    color: white;
+    cursor: pointer;
+}
+
+.error-message {
+    color: #b91c1c;
+}
+
+@media (max-width: 1100px) {
+    .event-search-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .events-list-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .events-container {
+        padding: 30px 5%;
+    }
+
+    .event-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .events-list-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .events-hero {
+        padding: 50px 6%;
+    }
+}
