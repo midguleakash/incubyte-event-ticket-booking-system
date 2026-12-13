@@ -1,5 +1,9 @@
 
-const { createEvent } = require("../services/eventService");
+const {
+    createEvent,
+    getUpcomingEvents
+} = require("../services/eventService");
+
 
 const createEventController = async (req, res) => {
     try {
@@ -18,4 +22,24 @@ const createEventController = async (req, res) => {
     }
 };
 
-module.exports = { createEventController };
+
+
+const getUpcomingEventsController = async (req, res) => {
+    try {
+        const events = await getUpcomingEvents();
+
+        return res.status(200).json({
+            success: true,
+            count: events.length,
+            data: events
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch upcoming events"
+        });
+    }
+};
+
+
+module.exports = { createEventController ,getUpcomingEventsController};

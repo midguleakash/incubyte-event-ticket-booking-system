@@ -3,8 +3,7 @@ const Event = require("../models/Event");
 
 const createEvent = async (eventData) => {
     try {
-        const event = await Event.create(eventData);
-        return event;
+        return await Event.create(eventData);
     } catch (error) {
         if (error.code === 11000) {
             const duplicateError = new Error("Event code already exists");
@@ -26,4 +25,13 @@ const createEvent = async (eventData) => {
     }
 };
 
-module.exports = { createEvent };
+const getUpcomingEvents = async () => {
+    return await Event.find({
+        date: { $gt: new Date() }
+    }).sort({ date: 1 });
+};
+
+module.exports = {
+    createEvent,
+    getUpcomingEvents
+};
