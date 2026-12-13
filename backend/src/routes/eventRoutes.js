@@ -1,11 +1,17 @@
 
 const express = require("express");
+const userMiddleware = require("../middleware/userMiddleware");
 
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 const {
     bookTicketsController
 } = require("../controllers/bookingController");
+const validateRequest = require("../middleware/validateRequest");
+
+const {
+    searchEventValidators
+} = require("../validators/eventValidators");
 
 
 const {
@@ -27,11 +33,12 @@ router.post(
 );
 
 
-router.get("/", authMiddleware, getUpcomingEventsController);
+router.get("/", getUpcomingEventsController);
 
 router.get(
     "/search",
-    authMiddleware,
+    searchEventValidators,
+    validateRequest,
     searchEventsController
 );
 
@@ -61,6 +68,7 @@ router.post(
 router.post(
     "/:id/book",
     authMiddleware,
+    userMiddleware,
     bookTicketsController
 );
 

@@ -1,5 +1,7 @@
 
 const Event = require("../models/Event");
+const Booking = require("../models/Booking");
+const mongoose = require("mongoose");
 
 const createEvent = async (eventData) => {
     try {
@@ -125,15 +127,41 @@ const updateEvent = async (eventId, updateData) => {
 
 
 const deleteEvent = async (eventId) => {
-    const deletedEvent = await Event.findByIdAndDelete(eventId);
 
-    if (!deletedEvent) {
+    // Validate event ID
+    if (!mongoose.Types.ObjectId.isValid(eventId)) {
+        const error = new Error("Invalid event ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Check whether event exists
+    const event = await Event.findById(eventId);
+
+    if (!event) {
         const error = new Error("Event not found");
         error.statusCode = 404;
         throw error;
     }
 
-    return deletedEvent;
+    // Check whether any booking records exist
+    const existingBooking = await Booking.exists({
+        event: eventId
+    });
+
+    if (existingBooking) {
+        const error = new Error(
+            "Cannot delete this event because bookings already exist"
+        );
+
+        error.statusCode = 409;
+        throw error;
+    }
+
+    // Delete event
+    await Event.findByIdAndDelete(eventId);
+
+    return event;
 };
 
 
