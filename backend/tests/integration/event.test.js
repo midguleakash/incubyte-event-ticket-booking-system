@@ -1,4 +1,4 @@
-
+const Event = require("../../src/models/Event");
 const request = require("supertest");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
@@ -122,4 +122,67 @@ describe("Event API Integration Tests", () => {
             expect(response.statusCode).toBe(400);
         });
     });
+
+
+    describe("GET /api/events", () => {
+        it("should return all upcoming events", async () => {
+            const upcomingEvent = {
+                ...validEvent,
+                eventCode: "UPCOMING001",
+                name: "Upcoming Concert",
+                date: new Date(Date.now() + 86400000 * 10)
+            };
+
+            await Event.create(upcomingEvent);
+
+            const response = await request(app)
+                .get("/api/events")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].eventCode).toBe("UPCOMING001");
+        });
+
+        it("should not return past events", async () => {
+            await Event.create({
+                ...validEvent,
+                eventCode: "PAST001",
+                date: new Date(Date.now() - 86400000 * 10)
+            });
+
+            await Event.create({
+                ...validEvent,
+                eventCode: "FUTURE001",
+                date: new Date(Date.now() + 86400000 * 10)
+            });
+
+            const response = await request(app)
+                .get("/api/events")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.data).toHaveLength(1);
+            expect(response.body.data[0].eventCode).toBe("FUTURE001");
+        });
+
+        it("should return an empty array when no upcoming events exist", async () => {
+            const response = await request(app)
+                .get("/api/events")
+                .set("Authorization", `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data).toEqual([]);
+        });
+
+        it("should reject requests without authentication", async () => {
+            const response = await request(app)
+                .get("/api/events");
+
+            expect(response.statusCode).toBe(401);
+        });
+    });
+
 });
