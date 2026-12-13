@@ -83,7 +83,81 @@ const getMyBookings = async (userId) => {
 };
 
 
+
+
+const cancelBooking = async (bookingId, userId) => {
+    // Validate booking ID
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+        const error = new Error("Invalid booking ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Find booking and its event
+    const booking = await Booking.findById(bookingId).populate("event");
+
+    if (!booking) {
+        const error = new Error("Booking not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Verify booking ownership
+    if (booking.user.toString() !== userId.toString()) {
+        const error = new Error("You are not authorized to cancel this booking");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    // Prevent duplicate cancellation
+    if (booking.status !== "confirmed") {
+        const error = new Error("Booking is already cancelled");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Check whether event has already started
+    if (!booking.event || booking.event.date <= new Date()) {
+        const error = new Error("Cannot cancel booking after the event has started");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Atomically change status to prevent duplicate seat restoration
+    const cancelledBooking = await Booking.findOneAndUpdate(
+        {
+            _id: bookingId,
+            user: userId,
+            status: "confirmed"
+        },
+        {
+            $set: { status: "cancelled" }
+        },
+        {
+            returnDocument: "after"
+        }
+    );
+
+    if (!cancelledBooking) {
+        const error = new Error("Booking is already cancelled");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Restore the cancelled tickets to event availability
+    await Event.findByIdAndUpdate(
+        booking.event._id,
+        {
+            $inc: { seatsAvailable: booking.tickets }
+        }
+    );
+
+    return cancelledBooking;
+};
+
+
 module.exports = {
     bookTickets,
-    getMyBookings
+    getMyBookings,
+    cancelBooking
 };
