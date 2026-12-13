@@ -124,9 +124,25 @@ const updateEvent = async (eventId, updateData) => {
 
 
 
+const deleteEvent = async (eventId) => {
+    const deletedEvent = await Event.findByIdAndDelete(eventId);
+
+    if (!deletedEvent) {
+        const error = new Error("Event not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    return deletedEvent;
+};
+
+
+
+
 module.exports = {
     createEvent,
     getUpcomingEvents,
     searchEvents,
-    updateEvent
+    updateEvent,
+    deleteEvent
 };

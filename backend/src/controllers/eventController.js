@@ -3,7 +3,8 @@ const {
     createEvent,
     getUpcomingEvents,
     searchEvents,
-    updateEvent
+    updateEvent,
+    deleteEvent
 } = require("../services/eventService");
 
 
@@ -83,6 +84,30 @@ const updateEventController = async (req, res) => {
 };
 
 
+const deleteEventController = async (req, res) => {
+    try {
+        await deleteEvent(req.params.id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Event deleted successfully"
+        });
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
 
 
-module.exports = { createEventController, getUpcomingEventsController, searchEventsController ,updateEventController};
+
+
+
+module.exports = { 
+    createEventController, 
+    getUpcomingEventsController, 
+    searchEventsController ,
+    updateEventController,
+    deleteEventController
+};
