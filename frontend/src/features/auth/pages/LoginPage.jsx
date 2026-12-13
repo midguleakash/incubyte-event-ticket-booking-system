@@ -42,10 +42,12 @@ const LoginPage = () => {
             toast.success("Login successful!");
 
             const destination =
-                location.state?.from?.pathname ||
-                (user.role === "admin" ? ROUTES.ADMIN : ROUTES.EVENTS);
+                user.role === "admin"
+                    ? ROUTES.ADMIN
+                    : ROUTES.USER_DASHBOARD;
 
             navigate(destination, { replace: true });
+
         } catch (error) {
             toast.error(
                 error.response?.data?.message ||

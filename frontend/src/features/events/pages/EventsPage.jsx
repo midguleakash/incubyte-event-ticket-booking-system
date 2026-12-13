@@ -8,6 +8,8 @@ const initialFilters = {
     name: "",
     category: "",
     venue: "",
+    startDate: "",
+    endDate: "",
     minPrice: "",
     maxPrice: "",
 };
@@ -99,6 +101,29 @@ const EventsPage = () => {
                         value={filters.maxPrice}
                         onChange={handleChange}
                     />
+
+                    <div className="date-input-group">
+                        <label htmlFor="startDate">Start Date</label>
+                        <input
+                            type="date"
+                            id="startDate"
+                            name="startDate"
+                            value={filters.startDate}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    <div className="date-input-group">
+                        <label htmlFor="endDate">End Date</label>
+                        <input
+                            type="date"
+                            id="endDate"
+                            name="endDate"
+                            value={filters.endDate}
+                            min={filters.startDate || undefined}
+                            onChange={handleChange}
+                        />
+                    </div>
 
                     <button type="submit">Search Events</button>
                     <button

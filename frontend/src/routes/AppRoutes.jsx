@@ -1,8 +1,7 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import ROUTES from "./routePaths";
-import ProtectedRoute from "./ProtectedRoute";
+import GuestRoute from "./GuestRoute";
 import UserRoute from "./UserRoute";
 import AdminRoute from "./AdminRoute";
 
@@ -14,61 +13,56 @@ import EventsPage from "../features/events/pages/EventsPage";
 import EventDetailsPage from "../features/events/pages/EventDetailsPage";
 
 import MyBookingsPage from "../features/bookings/pages/MyBookingsPage";
-
 import UserDashboard from "../features/user/pages/UserDashboard";
-
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
 
-const NotFoundPage = () => <h1>404 - Page Not Found</h1>;
+import NotFoundPage from "../features/../components/common/NotFoundPage";
+
+
 
 const AppRoutes = () => {
-  return (
-    <Routes>
-      {/* Public Routes */}
-      <Route path={ROUTES.HOME} element={<HomePage />} />
+    return (
+        <Routes>
 
-      <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+            {/* Guest Only Routes */}
+            <Route element={<GuestRoute />}>
+                <Route path={ROUTES.HOME} element={<HomePage />} />
+                <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+                <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+            </Route>
 
-      <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+            {/* Public Event Browsing */}
+            <Route path={ROUTES.EVENTS} element={<EventsPage />} />
+            <Route
+                path={ROUTES.EVENT_DETAILS}
+                element={<EventDetailsPage />}
+            />
 
-      <Route path={ROUTES.EVENTS} element={<EventsPage />} />
+            {/* Normal User Routes */}
+            <Route element={<UserRoute />}>
+                <Route
+                    path={ROUTES.USER_DASHBOARD}
+                    element={<UserDashboard />}
+                />
+                <Route
+                    path={ROUTES.MY_BOOKINGS}
+                    element={<MyBookingsPage />}
+                />
+            </Route>
 
-      <Route
-        path={ROUTES.EVENT_DETAILS}
-        element={<EventDetailsPage />}
-      />
+            {/* Admin Routes */}
+            <Route element={<AdminRoute />}>
+                <Route
+                    path={ROUTES.ADMIN}
+                    element={<AdminDashboard />}
+                />
+            </Route>
 
-      {/* Normal User Routes */}
-      <Route element={<UserRoute />}>
-        <Route
-          path={ROUTES.USER_DASHBOARD}
-          element={<UserDashboard />}
-        />
+            {/* 404 */}
+            <Route path="*" element={<NotFoundPage />} />
 
-        <Route
-          path={ROUTES.MY_BOOKINGS}
-          element={<MyBookingsPage />}
-        />
-      </Route>
-
-      {/* Admin Routes */}
-      <Route element={<AdminRoute />}>
-        <Route
-          path={ROUTES.ADMIN}
-          element={<AdminDashboard />}
-        />
-      </Route>
-
-      {/* Any Authenticated User Routes */}
-      {/* Add common authenticated routes here if needed */}
-      <Route element={<ProtectedRoute />}>
-        {/* Future common protected routes */}
-      </Route>
-
-      {/* 404 Route */}
-      <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
-    </Routes>
-  );
+        </Routes>
+    );
 };
 
 export default AppRoutes;
