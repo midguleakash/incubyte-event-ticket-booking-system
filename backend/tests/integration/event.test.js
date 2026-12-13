@@ -408,5 +408,79 @@ describe("Event API Integration Tests", () => {
 
 
 
+    describe("POST /api/events/:id/add-seats", () => {
+        let existingEvent;
+
+        beforeEach(async () => {
+            existingEvent = await Event.create(validEvent);
+        });
+
+        it("should allow admin to add seats to an event", async () => {
+            const response = await request(app)
+                .post(`/api/events/${existingEvent._id}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 50 });
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.data.seatsAvailable).toBe(150);
+
+            const updatedEvent = await Event.findById(existingEvent._id);
+            expect(updatedEvent.seatsAvailable).toBe(150);
+        });
+
+        it("should reject adding seats by a normal user", async () => {
+            const response = await request(app)
+                .post(`/api/events/${existingEvent._id}/add-seats`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({ seats: 50 });
+
+            expect(response.statusCode).toBe(403);
+        });
+
+        it("should reject adding seats without authentication", async () => {
+            const response = await request(app)
+                .post(`/api/events/${existingEvent._id}/add-seats`)
+                .send({ seats: 50 });
+
+            expect(response.statusCode).toBe(401);
+        });
+
+        it("should reject zero or negative seats", async () => {
+            const response = await request(app)
+                .post(`/api/events/${existingEvent._id}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 0 });
+
+            expect(response.statusCode).toBe(400);
+
+            const unchangedEvent = await Event.findById(existingEvent._id);
+            expect(unchangedEvent.seatsAvailable).toBe(100);
+        });
+
+        it("should reject fractional seats", async () => {
+            const response = await request(app)
+                .post(`/api/events/${existingEvent._id}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 2.5 });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it("should return 404 when event does not exist", async () => {
+            const nonExistingId = new mongoose.Types.ObjectId();
+
+            const response = await request(app)
+                .post(`/api/events/${nonExistingId}/add-seats`)
+                .set("Authorization", `Bearer ${adminToken}`)
+                .send({ seats: 50 });
+
+            expect(response.statusCode).toBe(404);
+        });
+    });
+
+
+
+
 
 });
