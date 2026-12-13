@@ -8,7 +8,8 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 const {
     createEventController,
     getUpcomingEventsController,
-    searchEventsController
+    searchEventsController,
+    updateEventController
 } = require("../controllers/eventController");
 
 const router = express.Router();
@@ -27,6 +28,14 @@ router.get(
     "/search",
     authMiddleware,
     searchEventsController
+);
+
+
+router.put(
+    "/:id",
+    authMiddleware,
+    adminMiddleware,
+    updateEventController
 );
 
 module.exports = router;

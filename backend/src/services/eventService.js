@@ -83,8 +83,50 @@ const searchEvents = async (filters) => {
 };
 
 
+const updateEvent = async (eventId, updateData) => {
+    try {
+        const updatedEvent = await Event.findByIdAndUpdate(
+            eventId,
+            updateData,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedEvent) {
+            const error = new Error("Event not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        return updatedEvent;
+    } catch (error) {
+        if (error.code === 11000) {
+            const duplicateError = new Error("Event code already exists");
+            duplicateError.statusCode = 409;
+            throw duplicateError;
+        }
+
+        if (error.name === "ValidationError") {
+            const validationError = new Error(
+                Object.values(error.errors)
+                    .map((item) => item.message)
+                    .join(", ")
+            );
+            validationError.statusCode = 400;
+            throw validationError;
+        }
+
+        throw error;
+    }
+};
+
+
+
 module.exports = {
     createEvent,
     getUpcomingEvents,
-    searchEvents
+    searchEvents,
+    updateEvent
 };

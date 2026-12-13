@@ -2,7 +2,8 @@
 const {
     createEvent,
     getUpcomingEvents,
-    searchEvents
+    searchEvents,
+    updateEvent
 } = require("../services/eventService");
 
 
@@ -63,4 +64,25 @@ const searchEventsController = async (req, res) => {
 
 
 
-module.exports = { createEventController, getUpcomingEventsController, searchEventsController };
+
+const updateEventController = async (req, res) => {
+    try {
+        const event = await updateEvent(req.params.id, req.body);
+
+        return res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
+            data: event
+        });
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
+
+
+
+
+module.exports = { createEventController, getUpcomingEventsController, searchEventsController ,updateEventController};
